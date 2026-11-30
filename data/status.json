@@ -1,8 +1,8 @@
 {
- "updated_at": "2026-11-28T04:38:03.389524+09:00",
- "last_date": "2026-11-27",
+ "updated_at": "2026-12-01T05:20:59.032967+09:00",
+ "last_date": "2026-11-30",
  "bar_gaps": [],
  "flow_gaps": [],
- "stocks": 2828,
+ "stocks": 2829,
  "source": "KRX MDCSTAT01501(전종목 시세) + MDCSTAT02401(외국인 9000·기관 7050 순매수, 원) + MDCSTAT00301(지수)"
 }
