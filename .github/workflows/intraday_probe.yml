@@ -18,5 +18,3 @@ jobs:
           curl -sS -m 20 -A "$UA" -w "\nHTTP %{http_code}\n" "https://query1.finance.yahoo.com/v8/finance/chart/005930.KS?interval=5m&range=1d" | head -c 1500
           echo; echo "=== 4. 야후 에코프로비엠 (코스닥)"
           curl -sS -m 20 -A "$UA" -w "\nHTTP %{http_code}\n" "https://query1.finance.yahoo.com/v8/finance/chart/247540.KQ?interval=5m&range=1d" | head -c 800
-          echo; echo "=== 5. KRX 접속"
-          curl -sS -m 20 -A "$UA" -o /dev/null -w "HTTP %{http_code}\n" "https://data.krx.co.kr/contents/MDC/MAIN/main/index.cmd"

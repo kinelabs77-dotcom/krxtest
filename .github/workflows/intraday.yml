@@ -28,8 +28,6 @@ jobs:
           python-version: "3.12"
       - name: 장중 반복 수집 (10분 간격, 15:30까지)
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           GH_TOKEN: ${{ github.token }}
           FORCE: ${{ github.event.inputs.force }}
         run: |
@@ -41,8 +39,8 @@ jobs:
           if [ "$H" -lt 830 ] || [ "$H" -gt 1535 ]; then echo "장 시간이 아님($H)"; exit 0; fi
           START=$(date +%s)
           LIMIT=$((START + 335*60))
-          git config user.name "krx-collector"
-          git config user.email "krx-collector@users.noreply.github.com"
+          git config user.name "intraday-collector"
+          git config user.email "intraday-collector@users.noreply.github.com"
           while [ "$(hm)" -lt 900 ]; do sleep 30; done
           while [ "$(hm)" -le 1531 ]; do
             T0=$(date +%s)

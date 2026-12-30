@@ -26,9 +26,6 @@ jobs:
         with:
           python-version: '3.11'
       - name: collect
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
         run: python collect_global.py
       - name: commit
         run: |
