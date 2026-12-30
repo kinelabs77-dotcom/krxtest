@@ -1,7 +1,7 @@
 # 장중 현재가 수집기 (표준 라이브러리만 사용)
 # 출처를 순서대로 시도하고, 절반 이상 받아지는 첫 출처를 씁니다(막히면 자동으로 다음 출처로 전환).
-#   1) 네이버 polling(실시간)  2) 야후 chart(약 15~20분 지연)  3) 다음 금융  4) 네이버 모바일(종목별)  5) KRX 당일 조회(로그인, 장중 지원 불확실)
-# data/stocks/ 의 전종목 현재가 + 코스피·코스닥 지수를 data/intraday.json 에 저장합니다.
+#   1) 네이버 polling(실시간)  2) 야후 chart(약 15~20분 지연)  3) 다음 금융  4) 네이버 모바일(종목별)
+# data/codes.json 에 적힌 전종목 현재가 + 코스피·코스닥 지수를 data/intraday.json 에 저장합니다.
 # 지수: 네이버 모바일 지수 -> 야후(^KS11, ^KQ11). 지수가 실패해도 종목 시세는 저장합니다.
 # 모든 출처가 절반 미만이면 기존 파일을 건드리지 않고 오류로 끝납니다. 조회 전용.
 import concurrent.futures
@@ -33,8 +33,8 @@ def num(x):
 
 
 def list_codes():
-    d = os.path.join("data", "stocks")
-    return sorted(f[:-5] for f in os.listdir(d) if f.endswith(".json") and f[:-5].isalnum())
+    with open(os.path.join("data", "codes.json"), encoding="utf-8") as f:
+        return json.load(f)
 
 
 def clock_market():
@@ -178,23 +178,11 @@ def src_naver_mobile(codes):
     return prices, prev, clock_market(), ""
 
 
-# ---------- 5) KRX 당일 조회 ----------
-def src_krx(codes):
-    import collect_krx as K  # 같은 저장소의 KRX 수집기 재사용(KRX_ID/KRX_PW 환경변수 사용, 값은 출력하지 않음)
-    if not K.login():
-        raise RuntimeError("KRX 로그인 실패")
-    dd = datetime.datetime.now(KST).strftime("%Y%m%d")
-    bars = K.fetch_bars(dd)
-    prices = {c: v[2][3] for c, v in bars.items() if c in set(codes)}
-    return prices, {}, clock_market(), ""
-
-
 SOURCES = [
     ("naver-polling", src_naver_polling, "네이버 실시간 시세(거래소 직접 수신, 지연 거의 없음). 수집은 GitHub 스케줄이라 실행 시각이 몇 분 밀릴 수 있음."),
     ("yahoo-chart", src_yahoo, "야후 지연 시세(약 15~20분 늦을 수 있음). 네이버가 막혀 자동 전환됨."),
     ("daum-quotes", src_daum, "다음 금융 시세(지연 여부 미확인). 네이버·야후가 막혀 자동 전환됨."),
     ("naver-mobile", src_naver_mobile, "네이버 모바일 종목별 시세. 네이버 polling·야후·다음이 막혀 자동 전환됨."),
-    ("krx-mdcstat01501", src_krx, "KRX 당일 조회(장중 값이 실시간이 아닐 수 있음). 다른 출처가 모두 막혀 자동 전환됨."),
 ]
 
 
