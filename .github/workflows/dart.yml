@@ -1,0 +1,28 @@
+name: dart
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 10 * * 1-5"   # 평일 19:17 KST
+    - cron: "37 22 * * 0-4"   # 평일 07:37 KST
+  push:
+    paths: ["dart/companies.json", "dart/collect_dart.py"]
+permissions:
+  contents: write
+concurrency: dart
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python dart/collect_dart.py
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dart/*.json
+          git diff --cached --quiet || (git commit -m "dart update" && git pull --rebase && git push)
